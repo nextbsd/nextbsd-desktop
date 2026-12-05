@@ -346,7 +346,7 @@ collect_warnings() {
 # path; no symlink points at one, or at nothing.
 check_stage() {
     comp "checking $DESTDIR"
-    local readelf="$CROSS_BINDIR/llvm-readelf" f dyn n d found bad=0 count=0 devlink= target dir
+    local readelf="$CROSS_BINDIR/llvm-readelf" f dyn n d found bad=0 count=0 target dir
     local libdirs="$SDK/lib $SDK/usr/lib $SDK/usr/lib/system $SDK/usr/X11/lib" r deps="$BUILD/RUNTIME-DEPS-$T"
     : > "$deps"
     while IFS= read -r -d '' f; do
@@ -354,11 +354,8 @@ check_stage() {
         count=$((count + 1))
         "$readelf" -h "$f" | grep -q "Machine:.*$WANT_MACHINE" || { echo "  not $WANT_MACHINE: $f"; bad=1; continue; }
         dyn=$("$readelf" -d "$f" 2>/dev/null || true)
-        if printf '%s\n' "$dyn" | grep -q 'R[UN]*PATH.*/Developer/Link'; then
-            devlink="$devlink ${f#"$DESTDIR"}"
-        fi
         if printf '%s\n' "$dyn" | grep -E '\((RPATH|RUNPATH)\)' |
-                sed -E 's/.*\[(.*)\]$/\1/' | tr ':' '\n' | grep -vE '^(/System|/usr|/Developer/Link)(/|$)' | grep -q .; then
+                sed -E 's/.*\[(.*)\]$/\1/' | tr ':' '\n' | grep -vE '^(/System|/usr)(/|$)' | grep -q .; then
             echo "  RPATH/RUNPATH outside /System and /usr: $f"
             printf '%s\n' "$dyn" | grep -E '\((RPATH|RUNPATH)\)'
             bad=1
@@ -387,7 +384,6 @@ check_stage() {
         note "libraries from packages outside the SDK (RUNTIME-DEPS-$T):"
         sort -u "$deps" | sed 's/^/        /'
     fi
-    [ -z "$devlink" ] || note "RPATH/RUNPATH /Developer/Link (link-time only; nothing there at run time):$devlink"
 
     if grep -rIl -e "$SDK" -e "$BUILD" -e "$DESTDIR/" "$DESTDIR" 2>/dev/null | grep -q .; then
         echo "  files naming a build-host path:"

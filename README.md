@@ -8,7 +8,8 @@ userland.
 | Installed in | What |
 |---|---|
 | `/System/Library/CoreServices` | WindowServer, ScreenCaptureAgent, loginwindow, Workspace, the Dock, Help |
-| `/System/Applications` | Terminal, the settings apps, Software, Update, Installer, XLibre |
+| `/System/Applications` | Terminal, Software, Update, Installer, XLibre and the other apps |
+| `/System/Applications/Preferences` | the settings apps |
 | `/System/Library` | the WindowServer backend, the InnerSpace modules, the NextBSD theme, the Dock extras |
 
 Each app keeps its own source repository; this repository pins the commit of
@@ -43,7 +44,7 @@ of `~/Applications`, and Workspace, the Dock and Help in CoreServices:
 | [apps-dock](https://github.com/nextbsd/apps-dock) | `/System/Library/CoreServices/Dock.app`; the extras in `/System/Library/DockExtras` |
 | [libs-innerspace](https://github.com/nextbsd/libs-innerspace) | `/System/Library/InnerSpace/*.InnerSpace` |
 | [apps-xlibre](https://github.com/nextbsd/apps-xlibre) | `/System/Applications/XLibre.app`, with Xnextbsd (apps-xlibre's `xnextbsd-latest` release, SHA-256 checked) inside it |
-| [apps-settings](https://github.com/nextbsd/apps-settings) | `/System/Applications`: Bluetooth, Date & Time, Displays, Energy, Keyboard, Language & Region, Mouse, Network, Printers, Sound, Trackpad, Users & Login, Webcam |
+| [apps-settings](https://github.com/nextbsd/apps-settings) | `/System/Applications/Preferences`: Bluetooth, Date & Time, Displays, Energy, Keyboard, Language & Region, Mouse, Network, Printers, Sound, Trackpad, Users & Login; `/System/Applications`: Webcam, Screenshot |
 | [apps-software](https://github.com/nextbsd/apps-software) | `/System/Applications/Software.app` |
 | [apps-update](https://github.com/nextbsd/apps-update) | `/System/Applications/Update.app` |
 | [apps-installer](https://github.com/nextbsd/apps-installer) | `/System/Applications/Installer.app` |

@@ -11,8 +11,10 @@
 #                                  loginwindow.app, Workspace.app, Dock.app,
 #                                  Help.app
 #   /System/Applications           Terminal, TextEdit, Video, Scanner,
-#                                  Preview, the settings apps, Software,
+#                                  Preview, Webcam, Screenshot, Software,
 #                                  Update, Installer, XLibre
+#   /System/Applications/Preferences  the settings apps (apps-settings puts
+#                                  them there, nextbsd/nextbsd#852)
 #   /System/Library/...            the WindowServer backend
 #                                  (Bundles/libgnustep-nextbsd-*.bundle), the
 #                                  theme (Themes/NextBSD.theme, its Fonts),

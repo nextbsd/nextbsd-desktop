@@ -18,6 +18,7 @@ set -euo pipefail
 : "${T:?set T to amd64 or arm64}"
 : "${OUT:?set OUT to a new directory}"
 : "${SDK_RUN:=}"
+: "${BUILD_RELEASE:=continuous}"
 REPO=nextbsd/nextbsd-gnustep
 NAME=nextbsd-gnustep-sdk-$T
 
@@ -26,12 +27,14 @@ mkdir -p "$OUT/download"
 
 origin=
 if [ -z "$SDK_RUN" ] &&
-        gh release download continuous --repo "$REPO" --pattern "$NAME.tar.gz" --dir "$OUT/download" 2>/dev/null; then
-    origin="release continuous, $(gh release view continuous --repo "$REPO" --json assets \
+        gh release download "$BUILD_RELEASE" --repo "$REPO" --pattern "$NAME.tar.gz" --dir "$OUT/download" 2>/dev/null; then
+    origin="release $BUILD_RELEASE, $(gh release view "$BUILD_RELEASE" --repo "$REPO" --json assets \
         -q ".assets[] | select(.name == \"$NAME.tar.gz\") | .updatedAt")"
 else
     run=$SDK_RUN
-    for branch in main ""; do
+    # Beta never falls back to another branch's build.
+    if [ "$BUILD_RELEASE" = beta-build ]; then first=beta second=beta; else first=main second=; fi
+    for branch in "$first" "$second"; do
         [ -n "$run" ] && break
         run=$(gh run list --repo "$REPO" --workflow build.yml ${branch:+--branch "$branch"} \
             --status success --limit 1 --json databaseId -q '.[0].databaseId')

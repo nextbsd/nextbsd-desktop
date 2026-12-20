@@ -164,6 +164,10 @@ fetch() {
     shift
     url=$(lock_field "$name" url)
     ref=$(lock_field "$name" ref)
+    # Beta builds from each repository's beta branch.
+    if [ "${BUILD_RELEASE:-continuous}" = beta-build ]; then
+        case "$ref" in main|master) ref=beta ;; esac
+    fi
     S="$SRC/$name"
     # A rerun in the same tree builds in a new directory, never deleting.
     [ -e "$S" ] && S="$SRC/$name.$(date +%s)"
@@ -299,7 +303,9 @@ build_apps_update() {
 # XLibre.app, then Xnextbsd inside it. Xnextbsd needs meson and a full X
 # server build; apps-xlibre's CI builds it and publishes it on the
 # xnextbsd-latest release, which install-apps.sh fetches too.
-XNEXTBSD_URL=https://github.com/nextbsd/apps-xlibre/releases/download/xnextbsd-latest
+XNEXTBSD_TAG=xnextbsd-latest
+[ "${BUILD_RELEASE:-continuous}" = beta-build ] && XNEXTBSD_TAG=xnextbsd-beta
+XNEXTBSD_URL=https://github.com/nextbsd/apps-xlibre/releases/download/$XNEXTBSD_TAG
 build_apps_xlibre() {
     fetch apps-xlibre
     cd "$S"
@@ -314,7 +320,7 @@ build_apps_xlibre() {
         want=$(awk '{ print $1; exit }' "$bin.sha256")
         have=$(sha256sum "$bin" | awk '{ print $1 }')
         [ -n "$want" ] && [ "$want" = "$have" ] || fail "Xnextbsd-$T: SHA-256 is $have, expected $want"
-        printf 'Xnextbsd\t%s\txnextbsd-latest\tsha256:%s\n' "$XNEXTBSD_URL/Xnextbsd-$T" "$have" >> "$INFO"
+        printf 'Xnextbsd\t%s\t%s\tsha256:%s\n' "$XNEXTBSD_URL/Xnextbsd-$T" "$XNEXTBSD_TAG" "$have" >> "$INFO"
     else
         printf 'Xnextbsd\t%s\tlocal\tsha256:%s\n' "$bin" "$(sha256sum "$bin" | awk '{ print $1 }')" >> "$INFO"
     fi

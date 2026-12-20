@@ -50,6 +50,12 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  # The release this build publishes, and takes the other repositories' builds
+  # from: `continuous` on main, `beta-build` on the beta branch
+  # (nextbsd/nextbsd#796). The file is the same on both branches.
+  BUILD_RELEASE: ${{ (github.base_ref || github.ref_name) == 'beta' && 'beta-build' || 'continuous' }}
+
 jobs:
   build:
     name: desktop (${{ matrix.arch }})
@@ -60,7 +66,7 @@ jobs:
       matrix:
         arch: [amd64, arm64]
     container:
-      image: ghcr.io/nextbsd/nextbsd-toolchain:${{ matrix.arch }}-${{ inputs.fbsd_sha && format('fbsd-{0}', inputs.fbsd_sha) || 'latest' }}
+      image: ghcr.io/nextbsd/nextbsd-toolchain:${{ matrix.arch }}-${{ inputs.fbsd_sha && format('fbsd-{0}', inputs.fbsd_sha) || (github.base_ref || github.ref_name) == 'beta' && 'beta' || 'latest' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -88,7 +94,7 @@ jobs:
           A: ${{ matrix.arch }}
         run: |
           mkdir -p /opt/runtime/nextbsd-xlibre /opt/runtime/dl
-          gh release download continuous --repo nextbsd/nextbsd-xlibre --pattern "nextbsd-xlibre-$A.tar.gz" --dir /opt/runtime/dl
+          gh release download "$BUILD_RELEASE" --repo nextbsd/nextbsd-xlibre --pattern "nextbsd-xlibre-$A.tar.gz" --dir /opt/runtime/dl
           tar -C /opt/runtime/nextbsd-xlibre -xzf "/opt/runtime/dl/nextbsd-xlibre-$A.tar.gz"
 
       - name: Restore ccache
@@ -164,7 +170,7 @@ jobs:
 
   publish:
     needs: build
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: (github.ref == 'refs/heads/main' || (github.ref == 'refs/heads/beta' && github.event_name == 'workflow_dispatch')) && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -182,24 +188,24 @@ jobs:
       # the old one stays downloadable until the new one is complete, so a
       # nextbsd-pkg build reading the release at that moment isn't left
       # without the desktop. The gap is the delete and rename, under a second.
-      - name: Publish to continuous release
+      - name: Publish to release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -eu
           ls out/*.tar.gz
-          if ! gh release view continuous >/dev/null 2>&1; then
-            gh release create continuous --prerelease \
-              --title "Continuous desktop build" --notes "" --target "$GITHUB_SHA"
+          if ! gh release view "$BUILD_RELEASE" >/dev/null 2>&1; then
+            gh release create "$BUILD_RELEASE" --prerelease \
+              --title "$([ "$BUILD_RELEASE" = beta-build ] && echo Beta || echo Continuous) desktop build" --notes "" --target "$GITHUB_SHA"
           fi
           for f in out/*.tar.gz; do
             name=$(basename "$f")
             cp "$f" "out/$name.new"
-            gh release upload continuous "out/$name.new" --clobber
-            new=$(gh api "repos/$GH_REPO/releases/tags/continuous" \
+            gh release upload "$BUILD_RELEASE" "out/$name.new" --clobber
+            new=$(gh api "repos/$GH_REPO/releases/tags/$BUILD_RELEASE" \
                     --jq ".assets[] | select(.name == \"$name.new\") | .id")
-            old=$(gh api "repos/$GH_REPO/releases/tags/continuous" \
+            old=$(gh api "repos/$GH_REPO/releases/tags/$BUILD_RELEASE" \
                     --jq ".assets[] | select(.name == \"$name\") | .id")
             if [ -n "$old" ]; then
               gh api -X DELETE "repos/$GH_REPO/releases/assets/$old"

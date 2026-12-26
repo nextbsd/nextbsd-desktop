@@ -274,6 +274,10 @@ build_apps_workspace()   { gnustep_app apps-workspace Workspace_INSTALL_DIR="$DE
 build_apps_dock()        { gnustep_app apps-dock Dock_INSTALL_DIR="$DESTDIR$CORESERVICES"; }
 build_libs_innerspace()  { gnustep_app libs-innerspace; }
 build_apps_settings()    { gnustep_app apps-settings; }
+# Japanese input (nextbsd/nextbsd#903): NBInputMethod.bundle, its Dock extra
+# and its settings app, without the conversion engines, which are a package
+# of their own. GlobalDefaults/NBInputMethod.plist loads the bundle.
+build_japanese_input()   { gnustep_app japanese-input; }
 build_apps_software()    { gnustep_app apps-software; }
 build_apps_installer()   { gnustep_app apps-installer; }
 build_apps_textedit()    { gnustep_app apps-textedit; }

@@ -23,6 +23,7 @@ apps-dock            https://github.com/nextbsd/apps-dock.git                   
 libs-innerspace      https://github.com/nextbsd/libs-innerspace.git              main
 apps-xlibre          https://github.com/nextbsd/apps-xlibre.git                  master
 apps-settings        https://github.com/nextbsd/apps-settings.git                main
+japanese-input       https://github.com/wainohito/nextbsd-japanese-input.git     main
 apps-software        https://github.com/nextbsd/apps-software.git                main
 apps-update          https://github.com/nextbsd/apps-update.git                  main
 apps-installer       https://github.com/nextbsd/apps-installer.git               main

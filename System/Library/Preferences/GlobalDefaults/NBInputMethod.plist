@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Japanese input (nextbsd/nextbsd#903): every app loads the input method.
+
+    GSAppKitUserBundles  the bundles libs-gui loads into each app when it
+                         starts. NBInputMethod changes nothing in an app
+                         unless its conversion engines are installed (a
+                         package in /usr/local/lib/nbime), and never in
+                         root's processes. A user's own value wins.
+-->
+<plist version="1.0">
+<dict>
+	<key>GSAppKitUserBundles</key>
+	<array>
+		<string>/System/Library/Bundles/NBInputMethod.bundle</string>
+	</array>
+</dict>
+</plist>
